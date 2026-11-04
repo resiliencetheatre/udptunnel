@@ -1,5 +1,7 @@
 # udptunnel
 
+![udptunnel-future](udptunnel.excalidraw.png)
+
 A Linux IPv4 mesh tunnel using consumable directional XOR key material and
 HMAC-SHA256 authentication. `utun-node` connects multiple hosts through one shared
 TUN interface per host. Each host pair has independent keys and counters.

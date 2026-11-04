@@ -17,3 +17,5 @@ all:
               bundle_name: peer-2
             fz55:
               bundle_name: peer-3
+            f8:
+              bundle_name: peer-4
