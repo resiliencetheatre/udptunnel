@@ -66,9 +66,17 @@
           - relay_forwarding.stat.isreg | default(false)
       when: inventory_hostname in groups['relay']
 
+    - name: Create a private disk-backed staging parent on the target
+      ansible.builtin.file:
+        path: "{{ staging_root | default('~/.local/state/utun/staging') }}"
+        state: directory
+        mode: '0700'
+      register: staging_parent
+
     - name: Create a private staging directory on the target
       ansible.builtin.tempfile:
         state: directory
+        path: "{{ staging_parent.path }}"
         prefix: "utun-{{ bundle_name }}-"
       register: staging
 

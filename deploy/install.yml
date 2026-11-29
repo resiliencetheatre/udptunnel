@@ -33,6 +33,10 @@
     - name: Check wstunnel and provision missing packages and endpoint executables
       ansible.builtin.import_tasks: provision.yml
 
+    - name: Ensure endpoint firewall permits incoming OTP transport
+      ansible.builtin.import_tasks: endpoint-firewall.yml
+      when: inventory_hostname in groups['peers']
+
     - name: Check deployment tools and binaries
       ansible.builtin.shell: |
         set -eu

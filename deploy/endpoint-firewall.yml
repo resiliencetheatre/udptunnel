@@ -1,0 +1,47 @@
+---
+# Shared by installation and firewall-only maintenance. Never enable/reset UFW.
+- name: Inspect endpoint UFW status
+  ansible.builtin.shell: |
+    if command -v ufw >/dev/null 2>&1; then
+      ufw status
+    else
+      printf '%s\n' 'UFW is not installed'
+    fi
+  environment:
+    LC_ALL: C
+  register: endpoint_ufw
+  changed_when: false
+  check_mode: false
+
+- name: Allow new OTP flows through active UFW
+  ansible.builtin.command:
+    argv:
+      - ufw
+      - allow
+      - in
+      - 'on'
+      - "{{ mesh_interface | default('wg1') }}"
+      - proto
+      - udp
+      - from
+      - "{{ mesh_transport_network | default('10.1.0.0/24') }}"
+      - to
+      - any
+      - port
+      - "{{ mesh_otp_port | default(9000) | string }}"
+      - comment
+      - OTP mesh transport
+  environment:
+    LC_ALL: C
+  register: endpoint_ufw_rule
+  changed_when: "endpoint_ufw_rule.stdout is search('(?i)rules? (added|updated)')"
+  when: "'Status: active' in endpoint_ufw.stdout"
+
+- name: Report unmanaged endpoint firewall
+  ansible.builtin.debug:
+    msg: >-
+      UFW is absent or inactive; no firewall changes made. If another firewall
+      is used, allow incoming UDP {{ mesh_otp_port | default(9000) }} on
+      {{ mesh_interface | default('wg1') }} from
+      {{ mesh_transport_network | default('10.1.0.0/24') }} there.
+  when: "'Status: active' not in endpoint_ufw.stdout"

@@ -136,6 +136,11 @@ because it sees all keys. Never put endpoint bundles or OTP keys on the VPS.
 
 ## Deploy WireGuard over wstunnel
 
+For automated fleet provisioning, coordinated rekeying, private disk-based
+staging, and endpoint UFW rules, see [the Ansible deployment guide](deploy/README.md).
+The supplied inventory maps `deb` to the relay and `desk`, `t490`, `fz55`, and
+`f8` to peers 1–4. Host connection details come from the controller's SSH config.
+
 Defaults:
 
 | Role | Transport address | Overlay address |

@@ -1,0 +1,9 @@
+---
+- name: Maintain endpoint OTP firewall rules without reinstalling bundles
+  hosts: peers
+  gather_facts: false
+  become: true
+  any_errors_fatal: true
+  tasks:
+    - name: Ensure endpoint firewall permits incoming OTP transport
+      ansible.builtin.import_tasks: endpoint-firewall.yml
